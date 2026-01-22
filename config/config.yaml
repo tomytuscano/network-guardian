@@ -1,0 +1,21 @@
+# Network Traffic Detection Configuration
+# Override with environment variables using NTD_ prefix (e.g., NTD_INTERFACE=wlan0)
+
+# Network interface to monitor
+interface: eth0
+
+# Detection confidence threshold (0.0 - 1.0)
+# Higher values = fewer false positives, may miss some detections
+confidence_threshold: 0.90
+
+# Paths
+model_path: models/traffic_classifier.pkl
+log_file: logs/network_detections.log
+captures_dir: captures
+training_data_path: training_data.csv
+
+# Statistics reporting interval in seconds
+stats_interval: 60
+
+# Logging level (DEBUG, INFO, WARNING, ERROR)
+log_level: INFO

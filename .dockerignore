@@ -1,0 +1,54 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Project artifacts (mount as volumes instead)
+captures/
+models/
+logs/
+*.csv
+*.pkl
+
+# Documentation
+*.md
+!README.md
+
+# Original scripts (using new src/ structure)
+dataset_generator.py
+train_model.py
+network_guardian.py
+run_pipeline.sh
+train.sh
+
+# Systemd service (not needed in container)
+network-guardian.service

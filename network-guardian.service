@@ -1,0 +1,47 @@
+[Unit]
+Description=Network Guardian - ML-based Traffic Detection
+Documentation=https://github.com/your-repo/network-traffic-detection
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/network-guardian
+
+# Environment file for configuration overrides
+EnvironmentFile=-/etc/network-guardian/environment
+
+# Use the new src module structure
+ExecStart=/usr/bin/python3 -m src.detector --config /etc/network-guardian/config.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Graceful shutdown
+TimeoutStopSec=30
+KillMode=mixed
+KillSignal=SIGTERM
+
+# Restart policy
+Restart=on-failure
+RestartSec=10
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# Security hardening
+NoNewPrivileges=false
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/network-guardian /opt/network-guardian/logs
+
+# Network capabilities for packet capture
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=network-guardian
+
+[Install]
+WantedBy=multi-user.target

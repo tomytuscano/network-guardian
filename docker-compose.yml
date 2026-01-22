@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  network-guardian:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: network-guardian:latest
+    container_name: network-guardian
+
+    # Required for packet capture
+    network_mode: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+
+    volumes:
+      # Model files (required)
+      - ./models:/app/models:ro
+      # Logs (persistent)
+      - ./logs:/app/logs
+      # Config (optional override)
+      - ./config:/app/config:ro
+
+    environment:
+      - NTD_INTERFACE=${NTD_INTERFACE:-eth0}
+      - NTD_CONFIDENCE_THRESHOLD=${NTD_CONFIDENCE_THRESHOLD:-0.90}
+      - NTD_STATS_INTERVAL=${NTD_STATS_INTERVAL:-60}
+
+    restart: unless-stopped
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Optional: Training service (one-shot)
+  trainer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: network-guardian:latest
+    profiles:
+      - training
+
+    volumes:
+      - ./captures:/app/captures:ro
+      - ./models:/app/models
+      - .:/app/output
+
+    entrypoint: ["python", "-m", "src.train"]
+    command: ["--input", "/app/output/training_data.csv", "--output", "/app/models/traffic_classifier.pkl"]
+
+  # Optional: Dataset generator service (one-shot)
+  dataset-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: network-guardian:latest
+    profiles:
+      - dataset
+
+    volumes:
+      - ./captures:/app/captures:ro
+      - .:/app/output
+
+    entrypoint: ["python", "-m", "src.dataset_generator"]
+    command: ["--captures-dir", "/app/captures", "--output", "/app/output/training_data.csv"]
