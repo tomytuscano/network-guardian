@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Network Traffic Label Service{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Welcome to the Network Traffic Label Service</h2>
+    <p>This service allows you to review network traffic predictions and provide feedback to improve the machine learning model.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <a href="/predictions" class="btn btn-primary" style="display: block; width: 100%;">
+            Review Predictions
+        </a>
+        <p class="stat-label" style="margin-top: 0.5rem;">View and label recent traffic predictions</p>
+    </div>
+
+    <div class="stat-card">
+        <a href="/feedback" class="btn btn-success" style="display: block; width: 100%;">
+            View Feedback
+        </a>
+        <p class="stat-label" style="margin-top: 0.5rem;">Review submitted feedback</p>
+    </div>
+
+    <div class="stat-card">
+        <a href="/stats" class="btn btn-warning" style="display: block; width: 100%;">
+            Statistics
+        </a>
+        <p class="stat-label" style="margin-top: 0.5rem;">View feedback statistics and model performance</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Traffic Classes</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Label</th>
+                <th>Class</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for label, name in label_map.items() %}
+            <tr>
+                <td>{{ label }}</td>
+                <td><span class="badge badge-{{ name.lower() }}">{{ name }}</span></td>
+                <td>
+                    {% if name == "Normal" %}
+                    Regular network traffic - web browsing, email, etc.
+                    {% elif name == "VPN" %}
+                    Virtual Private Network traffic - encrypted tunnels
+                    {% elif name == "Proxy" %}
+                    Proxy server traffic - anonymization services
+                    {% elif name == "Torrent" %}
+                    BitTorrent peer-to-peer file sharing traffic
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>How to Use</h2>
+    <ol style="padding-left: 1.5rem;">
+        <li><strong>Review Predictions:</strong> Browse recent network traffic predictions made by the ML model.</li>
+        <li><strong>Verify or Correct:</strong> If the prediction is correct, confirm it. If not, select the correct label.</li>
+        <li><strong>Submit Feedback:</strong> Your feedback is collected and used to retrain the model for better accuracy.</li>
+    </ol>
+</div>
+{% endblock %}

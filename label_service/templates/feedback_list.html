@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback History - Network Traffic Label Service{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Feedback History</h2>
+    <p>Total: {{ total }} feedback submissions</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Flow ID</th>
+                <th>Original</th>
+                <th>Corrected</th>
+                <th>Correct?</th>
+                <th>Confidence</th>
+                <th>Labeler</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in feedback_list %}
+            <tr>
+                <td>{{ f.created_at.strftime('%Y-%m-%d %H:%M') if f.created_at else 'N/A' }}</td>
+                <td title="{{ f.flow_id }}">{{ f.flow_id[:8] }}...</td>
+                <td>
+                    <span class="badge badge-{{ label_map[f.original_prediction].lower() }}">{{ label_map[f.original_prediction] }}</span>
+                </td>
+                <td>
+                    <span class="badge badge-{{ label_map[f.corrected_label].lower() }}">{{ label_map[f.corrected_label] }}</span>
+                </td>
+                <td>
+                    {% if f.is_correct %}
+                    <span class="badge badge-success">Yes</span>
+                    {% else %}
+                    <span class="badge badge-danger">No</span>
+                    {% endif %}
+                </td>
+                <td>{{ (f.confidence * 100)|round(1) }}%</td>
+                <td>{{ f.labeler_id or '-' }}</td>
+                <td title="{{ f.notes }}">{{ (f.notes[:30] + '...') if f.notes and f.notes|length > 30 else (f.notes or '-') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}">Previous</a>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            {% if p <= 3 or p > total_pages - 3 or (p >= page - 1 and p <= page + 1) %}
+        <a href="?page={{ p }}" class="{% if p == page %}active{% endif %}">{{ p }}</a>
+            {% elif p == 4 or p == total_pages - 3 %}
+        <span>...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

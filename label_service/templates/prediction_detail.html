@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Label Prediction - Network Traffic Label Service{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Prediction Details</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <strong>Flow ID:</strong><br>
+            <code>{{ prediction.flow_id }}</code>
+        </div>
+        <div>
+            <strong>Source:</strong><br>
+            {{ prediction.src_ip }}:{{ prediction.src_port }}
+        </div>
+        <div>
+            <strong>Destination:</strong><br>
+            {{ prediction.dst_ip }}:{{ prediction.dst_port }}
+        </div>
+        <div>
+            <strong>Time:</strong><br>
+            {{ prediction.created_at.strftime('%Y-%m-%d %H:%M:%S') if prediction.created_at else 'N/A' }}
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <strong>Predicted Class:</strong><br>
+            <span class="badge badge-{{ prediction.predicted_class.lower() }}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                {{ prediction.predicted_class }}
+            </span>
+        </div>
+        <div>
+            <strong>Confidence:</strong><br>
+            <div class="confidence-bar" style="margin: 0.5rem 0;">
+                <div class="confidence-bar-fill {% if prediction.confidence < 0.6 %}low{% elif prediction.confidence < 0.8 %}medium{% endif %}"
+                     style="width: {{ (prediction.confidence * 100)|int }}%"></div>
+            </div>
+            <strong>{{ (prediction.confidence * 100)|round(1) }}%</strong>
+        </div>
+        <div>
+            <strong>Alert Status:</strong><br>
+            {% if prediction.is_alert %}
+            <span class="badge badge-danger" style="font-size: 1rem; padding: 0.5rem 1rem;">Alert Triggered</span>
+            {% else %}
+            <span class="badge" style="background-color: var(--gray-200); font-size: 1rem; padding: 0.5rem 1rem;">No Alert</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if existing_feedback %}
+<div class="card" style="border-left: 4px solid var(--success);">
+    <h2>Existing Feedback</h2>
+    <p>This prediction has already been labeled.</p>
+    <p><strong>Corrected Label:</strong> <span class="badge badge-{{ label_map[existing_feedback.corrected_label].lower() }}">{{ label_map[existing_feedback.corrected_label] }}</span></p>
+    <p><strong>Is Correct:</strong>
+        {% if existing_feedback.is_correct %}
+        <span class="badge badge-success">Yes</span>
+        {% else %}
+        <span class="badge badge-danger">No</span>
+        {% endif %}
+    </p>
+    {% if existing_feedback.notes %}
+    <p><strong>Notes:</strong> {{ existing_feedback.notes }}</p>
+    {% endif %}
+    <p><strong>Labeled at:</strong> {{ existing_feedback.created_at.strftime('%Y-%m-%d %H:%M:%S') if existing_feedback.created_at else 'N/A' }}</p>
+</div>
+{% else %}
+<div class="card">
+    <h2>Submit Feedback</h2>
+    <p>Is the prediction correct? If not, select the correct traffic class.</p>
+
+    <form method="post" action="/feedback">
+        <input type="hidden" name="flow_id" value="{{ prediction.flow_id }}">
+        <input type="hidden" name="original_prediction" value="{{ prediction.predicted_label }}">
+        <input type="hidden" name="original_confidence" value="{{ prediction.confidence }}">
+
+        <div class="form-group">
+            <label for="corrected_label">Correct Traffic Class</label>
+            <select name="corrected_label" id="corrected_label" required>
+                {% for label, name in label_map.items() %}
+                <option value="{{ label }}" {% if label == prediction.predicted_label %}selected{% endif %}>
+                    {{ name }} {% if label == prediction.predicted_label %}(Current Prediction){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes (optional)</label>
+            <textarea name="notes" id="notes" placeholder="Any additional information about this classification..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="labeler_id">Your ID (optional)</label>
+            <input type="text" name="labeler_id" id="labeler_id" placeholder="e.g., your username or initials">
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">
+                Submit Feedback
+            </button>
+            <a href="/predictions" class="btn" style="background-color: var(--gray-200);">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+{% if prediction.features %}
+<div class="card">
+    <h2>Flow Features</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for key, value in prediction.features.items() %}
+            <tr>
+                <td><code>{{ key }}</code></td>
+                <td>{{ value|round(4) if value is number else value }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

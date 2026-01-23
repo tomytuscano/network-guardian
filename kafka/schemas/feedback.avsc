@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "ModelFeedback",
+  "namespace": "com.networktraffic.ml",
+  "doc": "Human-provided feedback for model retraining",
+  "fields": [
+    {"name": "feedback_id", "type": "string", "doc": "Unique feedback identifier"},
+    {"name": "flow_id", "type": "string", "doc": "Original flow identifier"},
+    {"name": "timestamp", "type": "long", "doc": "Feedback submission timestamp (epoch ms)"},
+
+    {"name": "original_prediction", "type": "int", "doc": "Model's original predicted label"},
+    {"name": "original_confidence", "type": "double", "doc": "Model's original confidence"},
+    {"name": "corrected_label", "type": "int", "doc": "Human-corrected label (0=normal, 1=vpn, 2=proxy, 3=torrent)"},
+    {"name": "corrected_class", "type": "string", "doc": "Human-corrected class name"},
+
+    {"name": "is_correct", "type": "boolean", "doc": "Whether original prediction was correct"},
+
+    {"name": "features", "type": {"type": "map", "values": "double"}, "doc": "Feature values for retraining"},
+
+    {"name": "labeler_id", "type": ["null", "string"], "default": null, "doc": "ID of person who provided feedback"},
+    {"name": "notes", "type": ["null", "string"], "default": null, "doc": "Additional notes from labeler"}
+  ]
+}

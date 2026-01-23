@@ -1,0 +1,27 @@
+{
+  "type": "record",
+  "name": "TrafficPrediction",
+  "namespace": "com.networktraffic.ml",
+  "doc": "ML model prediction result for network traffic classification",
+  "fields": [
+    {"name": "flow_id", "type": "string", "doc": "Unique flow identifier"},
+    {"name": "timestamp", "type": "long", "doc": "Prediction timestamp (epoch ms)"},
+    {"name": "src_ip", "type": "string", "doc": "Source IP address"},
+    {"name": "dst_ip", "type": "string", "doc": "Destination IP address"},
+    {"name": "src_port", "type": "int", "doc": "Source port"},
+    {"name": "dst_port", "type": "int", "doc": "Destination port"},
+    {"name": "protocol", "type": "int", "doc": "Protocol number"},
+
+    {"name": "predicted_label", "type": "int", "doc": "Predicted class label (0=normal, 1=vpn, 2=proxy, 3=torrent)"},
+    {"name": "predicted_class", "type": "string", "doc": "Predicted class name"},
+    {"name": "confidence", "type": "double", "doc": "Prediction confidence score (0-1)"},
+
+    {"name": "probabilities", "type": {"type": "map", "values": "double"}, "doc": "Class probability distribution"},
+
+    {"name": "model_version", "type": "string", "doc": "Model version used for prediction"},
+    {"name": "inference_latency_ms", "type": "double", "doc": "Time taken for inference in milliseconds"},
+
+    {"name": "is_alert", "type": "boolean", "doc": "Whether this prediction triggered an alert"},
+    {"name": "alert_reason", "type": ["null", "string"], "default": null, "doc": "Reason for alert if triggered"}
+  ]
+}

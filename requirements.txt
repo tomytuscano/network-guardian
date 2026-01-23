@@ -1,4 +1,5 @@
 # Network Traffic Detection Dependencies
+
 # Core ML/Data
 nfstream>=6.5.3
 pandas>=2.0.0
@@ -19,3 +20,29 @@ tqdm>=4.65.0
 # Testing
 pytest>=7.4.0
 pytest-cov>=4.1.0
+
+# ============== Streaming Architecture ==============
+
+# Spark (for streaming ML inference)
+pyspark>=3.5.0
+
+# Kafka (for message streaming)
+kafka-python>=2.0.2
+confluent-kafka>=2.3.0
+
+# Prometheus (for metrics export)
+prometheus-client>=0.19.0
+
+# PostgreSQL (for model registry)
+psycopg2-binary>=2.9.9
+
+# FastAPI (for label service)
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+jinja2>=3.1.0
+python-multipart>=0.0.6
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# HTTP client (for health checks)
+httpx>=0.25.0

@@ -1,0 +1,30 @@
+{
+  "type": "record",
+  "name": "ZeekConnLog",
+  "namespace": "com.networktraffic.zeek",
+  "doc": "Zeek conn.log record schema for network connection metadata",
+  "fields": [
+    {"name": "ts", "type": "double", "doc": "Timestamp of first packet"},
+    {"name": "uid", "type": "string", "doc": "Unique connection identifier"},
+    {"name": "id_orig_h", "type": "string", "doc": "Originator IP address"},
+    {"name": "id_orig_p", "type": "int", "doc": "Originator port"},
+    {"name": "id_resp_h", "type": "string", "doc": "Responder IP address"},
+    {"name": "id_resp_p", "type": "int", "doc": "Responder port"},
+    {"name": "proto", "type": "string", "doc": "Transport protocol (tcp, udp, icmp)"},
+    {"name": "service", "type": ["null", "string"], "default": null, "doc": "Application protocol"},
+    {"name": "duration", "type": ["null", "double"], "default": null, "doc": "Connection duration in seconds"},
+    {"name": "orig_bytes", "type": ["null", "long"], "default": null, "doc": "Originator payload bytes"},
+    {"name": "resp_bytes", "type": ["null", "long"], "default": null, "doc": "Responder payload bytes"},
+    {"name": "conn_state", "type": ["null", "string"], "default": null, "doc": "Connection state"},
+    {"name": "local_orig", "type": ["null", "boolean"], "default": null, "doc": "Originator is local"},
+    {"name": "local_resp", "type": ["null", "boolean"], "default": null, "doc": "Responder is local"},
+    {"name": "missed_bytes", "type": ["null", "long"], "default": null, "doc": "Bytes missed due to content gap"},
+    {"name": "history", "type": ["null", "string"], "default": null, "doc": "Connection state history"},
+    {"name": "orig_pkts", "type": ["null", "long"], "default": null, "doc": "Originator packet count"},
+    {"name": "orig_ip_bytes", "type": ["null", "long"], "default": null, "doc": "Originator IP-level bytes"},
+    {"name": "resp_pkts", "type": ["null", "long"], "default": null, "doc": "Responder packet count"},
+    {"name": "resp_ip_bytes", "type": ["null", "long"], "default": null, "doc": "Responder IP-level bytes"},
+    {"name": "tunnel_parents", "type": ["null", {"type": "array", "items": "string"}], "default": null, "doc": "Tunnel parent UIDs"},
+    {"name": "zeek_node", "type": ["null", "string"], "default": null, "doc": "Zeek node name"}
+  ]
+}

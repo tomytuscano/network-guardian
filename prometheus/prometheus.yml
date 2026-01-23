@@ -1,0 +1,71 @@
+# Prometheus configuration for Network Traffic Detection
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'network-traffic-detection'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files:
+  - /etc/prometheus/alerts/*.yml
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Pushgateway for Spark metrics
+  - job_name: 'pushgateway'
+    honor_labels: true
+    static_configs:
+      - targets: ['pushgateway:9091']
+
+  # Kafka metrics via JMX exporter
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:9101']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        regex: '([^:]+):\d+'
+        replacement: '${1}'
+
+  # Spark master metrics
+  - job_name: 'spark-master'
+    static_configs:
+      - targets: ['spark-master:8080']
+    metrics_path: /metrics/prometheus
+
+  # Spark worker metrics
+  - job_name: 'spark-workers'
+    static_configs:
+      - targets: ['spark-worker-1:8081', 'spark-worker-2:8081']
+    metrics_path: /metrics/prometheus
+
+  # Label service metrics
+  - job_name: 'label-service'
+    static_configs:
+      - targets: ['label-service:8080']
+    metrics_path: /metrics
+
+  # PostgreSQL metrics (if using postgres_exporter)
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  # Custom application metrics
+  - job_name: 'network-traffic-detection'
+    honor_labels: true
+    static_configs:
+      - targets: ['pushgateway:9091']
+    metric_relabel_configs:
+      - source_labels: [job]
+        regex: 'spark-streaming'
+        target_label: application
+        replacement: 'network-traffic-detection'

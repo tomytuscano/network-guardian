@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Statistics - Network Traffic Label Service{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ overall.total_feedback or 0 }}</div>
+        <div class="stat-label">Total Feedback</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ overall.correct_count or 0 }}</div>
+        <div class="stat-label">Correct Predictions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color: {% if accuracy and accuracy >= 0.85 %}var(--success){% elif accuracy and accuracy >= 0.7 %}var(--warning){% else %}var(--danger){% endif %};">
+            {{ (accuracy * 100)|round(1) if accuracy else 'N/A' }}%
+        </div>
+        <div class="stat-label">Model Accuracy (from feedback)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ (overall.avg_confidence * 100)|round(1) if overall.avg_confidence else 'N/A' }}%</div>
+        <div class="stat-label">Avg Confidence</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Accuracy by Class</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Class</th>
+                <th>Total Feedback</th>
+                <th>Correct</th>
+                <th>Accuracy</th>
+                <th>Avg Confidence</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in by_class %}
+            {% set class_accuracy = (row.correct / row.count * 100) if row.count > 0 else 0 %}
+            <tr>
+                <td>
+                    <span class="badge badge-{{ label_map[row.original_prediction].lower() }}">{{ label_map[row.original_prediction] }}</span>
+                </td>
+                <td>{{ row.count }}</td>
+                <td>{{ row.correct }}</td>
+                <td>
+                    <div class="confidence-bar">
+                        <div class="confidence-bar-fill {% if class_accuracy < 60 %}low{% elif class_accuracy < 80 %}medium{% endif %}"
+                             style="width: {{ class_accuracy|int }}%"></div>
+                    </div>
+                    {{ class_accuracy|round(1) }}%
+                </td>
+                <td>{{ (row.avg_confidence * 100)|round(1) if row.avg_confidence else 'N/A' }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Confusion Matrix</h2>
+    <p>Rows = Model Prediction, Columns = Correct Label (from feedback)</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Predicted \ Actual</th>
+                {% for label, name in label_map.items() %}
+                <th><span class="badge badge-{{ name.lower() }}">{{ name }}</span></th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for pred_label, pred_name in label_map.items() %}
+            <tr>
+                <td><span class="badge badge-{{ pred_name.lower() }}">{{ pred_name }}</span></td>
+                {% for actual_label, actual_name in label_map.items() %}
+                {% set count = 0 %}
+                {% for row in confusion_data %}
+                    {% if row.original_prediction == pred_label and row.corrected_label == actual_label %}
+                        {% set count = row.count %}
+                    {% endif %}
+                {% endfor %}
+                <td style="{% if pred_label == actual_label %}background-color: #dcfce7;{% elif count > 0 %}background-color: #fee2e2;{% endif %}">
+                    {{ count }}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Actions</h2>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/predictions" class="btn btn-primary">Review More Predictions</a>
+        <a href="/feedback" class="btn btn-success">View All Feedback</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{
+  "type": "record",
+  "name": "TrafficFeatures",
+  "namespace": "com.networktraffic.ml",
+  "doc": "Extracted ML features from network traffic for classification",
+  "fields": [
+    {"name": "flow_id", "type": "string", "doc": "Unique flow identifier"},
+    {"name": "timestamp", "type": "long", "doc": "Feature extraction timestamp (epoch ms)"},
+    {"name": "src_ip", "type": "string", "doc": "Source IP address"},
+    {"name": "dst_ip", "type": "string", "doc": "Destination IP address"},
+    {"name": "src_port", "type": "int", "doc": "Source port"},
+    {"name": "dst_port", "type": "int", "doc": "Destination port"},
+    {"name": "protocol", "type": "int", "doc": "Protocol number (6=TCP, 17=UDP, 1=ICMP)"},
+
+    {"name": "bidirectional_duration_ms", "type": "double", "doc": "Connection duration in milliseconds"},
+    {"name": "bidirectional_packets", "type": "long", "doc": "Total packets in both directions"},
+    {"name": "bidirectional_bytes", "type": "long", "doc": "Total bytes in both directions"},
+
+    {"name": "src2dst_packets", "type": "long", "doc": "Packets from source to destination"},
+    {"name": "src2dst_bytes", "type": "long", "doc": "Bytes from source to destination"},
+    {"name": "dst2src_packets", "type": "long", "doc": "Packets from destination to source"},
+    {"name": "dst2src_bytes", "type": "long", "doc": "Bytes from destination to source"},
+
+    {"name": "byte_ratio", "type": "double", "doc": "Ratio of src2dst_bytes to total bytes"},
+    {"name": "packet_ratio", "type": "double", "doc": "Ratio of src2dst_packets to total packets"},
+    {"name": "avg_packet_size", "type": "double", "doc": "Average packet size in bytes"},
+    {"name": "bytes_per_second", "type": "double", "doc": "Throughput in bytes per second"},
+    {"name": "packets_per_second", "type": "double", "doc": "Packet rate per second"},
+
+    {"name": "src2dst_min_ps", "type": ["null", "double"], "default": null, "doc": "Min packet size src to dst"},
+    {"name": "src2dst_max_ps", "type": ["null", "double"], "default": null, "doc": "Max packet size src to dst"},
+    {"name": "src2dst_mean_ps", "type": ["null", "double"], "default": null, "doc": "Mean packet size src to dst"},
+    {"name": "src2dst_stddev_ps", "type": ["null", "double"], "default": null, "doc": "Stddev packet size src to dst"},
+
+    {"name": "dst2src_min_ps", "type": ["null", "double"], "default": null, "doc": "Min packet size dst to src"},
+    {"name": "dst2src_max_ps", "type": ["null", "double"], "default": null, "doc": "Max packet size dst to src"},
+    {"name": "dst2src_mean_ps", "type": ["null", "double"], "default": null, "doc": "Mean packet size dst to src"},
+    {"name": "dst2src_stddev_ps", "type": ["null", "double"], "default": null, "doc": "Stddev packet size dst to src"},
+
+    {"name": "payload_size_entropy", "type": ["null", "double"], "default": null, "doc": "Entropy of payload sizes"}
+  ]
+}
